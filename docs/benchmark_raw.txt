@@ -1,0 +1,24 @@
+====================================================================================
+Environment: Python 3.14.3 / SQLite in-memory / SQLAlchemy 2.0.59
+Rows per table: 5000; count repeats: 30; lookup repeats: 200
+All values measured with time.perf_counter(); none are hard-coded.
+====================================================================================
+
+[A] COUNT STRATEGY (identical table and data)
+before: SELECT * + len(rows)           mean=  10.412 ms  p95=  20.791 ms  n=30
+after:  SELECT count(*)                mean=   0.444 ms  p95=   1.468 ms  n=30
+speedup: 23.48x
+
+[B] INDEX ON ability_id - HIGH SELECTIVITY (each value matches 1 row)
+before: no index                       mean=   0.054 ms  p95=   0.061 ms  n=200
+after:  with index                     mean=   0.055 ms  p95=   0.054 ms  n=200
+speedup: 0.99x
+
+[C] INDEX ON ability_id - LOW SELECTIVITY (each value matches 100 rows)
+before: no index                       mean=   0.073 ms  p95=   0.239 ms  n=200
+after:  with index                     mean=   0.081 ms  p95=   0.136 ms  n=200
+speedup: 0.91x
+
+Note: case C can be slower with an index. This is expected behavior,
+      not a measurement error. Indexes are not universally beneficial.
+====================================================================================
